@@ -19,20 +19,6 @@ function legacyConfigs(configs: unknown[]): Linter.Config[] {
   return configs as Linter.Config[];
 }
 
-/**
- * Shared no-restricted-syntax selectors — referenced by all per-file overrides to prevent
- * accidental removal of global restrictions when a per-file config redefines the rule.
- *
- * In ESLint flat config the last matching config wins for a given rule; a per-file block that
- * lists only its own selectors silently drops every selector from higher-level configs.
- * Using these named objects in every override makes the intent explicit and keeps overrides DRY.
- */
-/** NOTE: `exportDefault` is intentionally absent from the global `no-restricted-syntax` array.
- * It is enforced only in per-directory overrides for non-App-Router source dirs
- * (lib/, components/, hooks/, store/, types/) where default exports are banned.
- * App Router file conventions (page.tsx, layout.tsx, route.ts, etc.) require default exports
- * and are excluded from this restriction.
- */
 const restrictedSyntax = {
   tsEnumDeclaration: {
     selector: "TSEnumDeclaration",
@@ -73,6 +59,22 @@ const restrictedSyntax = {
   },
 } as const;
 
+/**
+ * The last config that sets a rule replaces the earlier ones, so every override of
+ * no-restricted-syntax must go through this function to keep the shared selectors.
+ */
+function restrictSyntax(
+  ...extra: (keyof typeof restrictedSyntax)[]
+): Linter.RuleEntry {
+  return [
+    "error",
+    restrictedSyntax.tsEnumDeclaration,
+    restrictedSyntax.classExpression,
+    restrictedSyntax.redirectInTryBlock,
+    ...extra.map((name) => restrictedSyntax[name]),
+  ];
+}
+
 const eslintConfig = defineConfig([
   // Report unused eslint-disable directives as errors — prevents accumulation
   // of stale suppressions that hide real issues.
@@ -102,10 +104,6 @@ const eslintConfig = defineConfig([
       ],
       "react/no-unused-prop-types": "error",
       "react/jsx-no-useless-fragment": "warn",
-
-      // ============================================
-      // Type Safety & Reliability (SonarQube Issues)
-      // ============================================
 
       // Prevent implicit any (SonarQube S4323, S4328)
       "@typescript-eslint/no-explicit-any": "error",
@@ -143,21 +141,11 @@ const eslintConfig = defineConfig([
       // Cognitive complexity (like SonarQube)
       "sonarjs/cognitive-complexity": ["error", 15],
 
-      // ============================================
-      // Maintainability & Code Quality
-      // ============================================
-
       // Complexity limits
       complexity: ["error", 15],
       "max-depth": ["error", 4],
       "max-params": ["error", 3],
 
-      // LLM context window optimization — files > 300 meaningful lines (non-blank, non-comment)
-      // cannot be fully processed by AI tools in a single reasoning pass; they fragment context,
-      // reduce completion quality, and degrade refactor safety.
-      // When approaching the limit, split along natural seams: sub-component, *.utils.ts,
-      // actions.ts + queries.ts split, etc.
-      // Counted after stripping blank lines and comments (formatting ≠ logic density).
       "max-lines": [
         "error",
         { max: 300, skipBlankLines: true, skipComments: true },
@@ -168,8 +156,7 @@ const eslintConfig = defineConfig([
       "no-var": "error",
       "no-console": ["error", { allow: ["warn", "error"] }],
 
-      // Forbid inline eslint-disable suppressions — fix the code instead (§Never do)
-      // bans eslint-disable; this enforces it mechanically.
+      // Forbid inline eslint-disable suppressions — fix the code instead.
       "no-warning-comments": [
         "error",
         { terms: ["eslint-disable"], location: "anywhere" },
@@ -178,7 +165,6 @@ const eslintConfig = defineConfig([
       // Enforce Boolean(value) over !!value
       "no-implicit-coercion": ["error", { boolean: true }],
 
-      // Prevent dynamic code execution — security-and-owasp.instructions.md
       "no-eval": "error",
       "no-implied-eval": "error",
 
@@ -193,11 +179,6 @@ const eslintConfig = defineConfig([
       "sonarjs/no-nested-conditional": "warn",
       "sonarjs/prefer-immediate-return": "warn",
 
-      // ============================================
-      // React API Deprecations & Modern Patterns
-      // ============================================
-
-      // Prevent deprecated onKeyPress (use onKeyDown/onKeyUp)
       "react/no-deprecated": "error",
 
       // Prefer modern array methods
@@ -209,30 +190,10 @@ const eslintConfig = defineConfig([
         },
       ],
 
-      // Block class declarations outside lib/errors.ts, enum declarations, and other restricted syntax.
-      // NOTE: Per-file overrides that redefine no-restricted-syntax MUST spread from restrictedSyntax
-      // to avoid silently dropping these global restrictions (ESLint flat config — last match wins).
-      "no-restricted-syntax": [
-        "error",
-        restrictedSyntax.tsEnumDeclaration,
-        restrictedSyntax.classDeclaration,
-        restrictedSyntax.classExpression,
-        // process.env.* must never be used outside lib/env.ts — import `env` from '@/lib/env'.
-        // Per-file overrides for lib/env.ts, app/error.tsx, instrumentation.ts are defined below.
-        restrictedSyntax.processEnv,
-        restrictedSyntax.redirectInTryBlock,
-      ],
+      "no-restricted-syntax": restrictSyntax("classDeclaration", "processEnv"),
 
       // React Context performance - require useMemo for Context.Provider value
       "react/jsx-no-constructed-context-values": "error",
-
-      // ============================================
-      // Rules to prevent Sonar issues
-      // ============================================
-
-      // Prevent components defined inside components (S6478)
-      // Note: This is enforced by sonarjs plugin - no additional ESLint rule needed
-      // Best practice: Extract components outside parent or use useMemo/useCallback
 
       // Prevent negated conditions in ternaries (S7735)
       "sonarjs/prefer-single-boolean-return": "warn",
@@ -317,24 +278,11 @@ const eslintConfig = defineConfig([
         },
       ],
 
-      // Accessibility: Enforce keyboard handlers on interactive elements (S1082, S6848, S6819)
-      // Note: These are primarily caught by Next.js's built-in jsx-a11y rules
-      // The following rules are already enabled via eslint-config-next:
-      // - jsx-a11y/click-events-have-key-events
-      // - jsx-a11y/no-static-element-interactions
-      // - jsx-a11y/interactive-supports-focus
-      // - jsx-a11y/prefer-tag-over-role (prevents <div role="button">, use <button> instead)
-
-      // Prevent deprecated React APIs (S1874)
-
       // Prevent unnecessary type assertions (S4325)
       "@typescript-eslint/no-unnecessary-type-assertion": "off", // Base config: off (overridden to "error" in the type-checked override below, for files using projectService)
 
       // Prevent array index keys in React (S6479)
       "react/no-array-index-key": "warn",
-
-      // Accessibility - Heading content (S6850)
-      // Note: Enforced via jsx-a11y plugin in Next.js config
 
       // Unknown properties (S6747)
       "react/no-unknown-property": [
@@ -344,30 +292,8 @@ const eslintConfig = defineConfig([
         },
       ],
 
-      // Ambiguous JSX spacing (S6772)
-      // Note: This is a Sonar-specific formatting rule - use Prettier for consistent formatting
-      // No direct ESLint equivalent
-
       // Empty object patterns (S3799)
       "@typescript-eslint/no-empty-object-type": "off", // Too strict for component props
-
-      // Deprecated Recharts Cell component (S1874)
-      // Note: This is library-specific and should be handled during library updates
-      // Consider using import restrictions if needed
-
-      // Components defined inside components (S6478)
-      // Note: Enforced by sonarjs plugin's no-identical-functions rule
-      // Best practice: Extract or memoize components
-
-      // Prefer replaceAll over replace with regex (S7781)
-      "prefer-named-capture-group": "off", // Not directly related
-      // Note: No direct ESLint rule - requires manual code review
-
-      // Abbreviation prevention convention "use full variable names")
-      // Evaluated (D01-3): unicorn/prevent-abbreviations is available but NOT enabled — the
-      // rule produces many false positives for established short names (e.g., fn, db, id, url)
-      // and requires a large allowlist; convention enforced by manual review only.
-      // "unicorn/prevent-abbreviations": "error", // available, not active
 
       // Prefer .at() over [array.length - index] (S7755)
       "unicorn/prefer-at": "error",
@@ -398,26 +324,10 @@ const eslintConfig = defineConfig([
         },
       ],
 
-      // Prefer globalThis over window (S7764)
-      // Note: Already covered by no-restricted-globals above
-
-      // Negated conditions (S7735)
-      // Note: Already covered by sonarjs rules above
-
-      // Prefer export from (S7763, S7787)
-      // Note: This is a style preference - not critical for functionality
-      // Can be enforced via custom rules if needed
-
-      // ============================================
-      // SonarQube PR Issues - Required Rules
-      // ============================================
-
       // Mark the props of the component as read-only (TypeScript S6759)
       "sonarjs/prefer-read-only-props": "error",
 
       // Require explicit return types on exported functions (library code + AI readability)
-      // Helps Copilot provide accurate completions without inferring shapes from function bodies.
-      // See: typescript-6-es2022.instructions.md § Return Types
       // .tsx files are excluded via override below — React components are exempt (JSX inference).
       "@typescript-eslint/explicit-module-boundary-types": [
         "error",
@@ -546,15 +456,13 @@ const eslintConfig = defineConfig([
       // (e.g. `${params.slug}`, `${user.id ?? 'unknown'}`) where the type may include null/undefined.
       // The rule produces high noise against third-party types; tighten per-file when needed.
       "@typescript-eslint/restrict-template-expressions": "off",
-      // Off: false positives with router.push(), async Server Action handlers, and RHF's
-      // form.handleSubmit(). Enforced manually via code review — see.
+      // Off: false positives with router.push() and async Server Action handlers.
       "@typescript-eslint/no-floating-promises": "off",
       // Off: Server Actions and Route Handler exports are declared async for interface consistency
       // even when the current implementation body is synchronous. Requiring await forces
       // unnecessary await expressions or return-wrapping that obscures intent.
       "@typescript-eslint/require-await": "off",
-      // Off: triggers on React Testing Library patterns (e.g. `expect(spy).toHaveBeenCalled()`)
-      // and on RHF's form.handleSubmit / form.register when extracted to variables.
+      // Off: triggers on `expect(spy).toHaveBeenCalled()`.
       "@typescript-eslint/unbound-method": "off",
 
       // Enforce explicit `export type { Foo }` for type-only exports
@@ -598,82 +506,51 @@ const eslintConfig = defineConfig([
       "types/**/*.tsx",
     ],
     rules: {
-      "no-restricted-syntax": [
-        "error",
-        restrictedSyntax.tsEnumDeclaration,
-        restrictedSyntax.classDeclaration,
-        restrictedSyntax.classExpression,
-        restrictedSyntax.processEnv,
-        restrictedSyntax.exportDefault,
-        restrictedSyntax.redirectInTryBlock,
-      ],
+      "no-restricted-syntax": restrictSyntax(
+        "classDeclaration",
+        "processEnv",
+        "exportDefault",
+      ),
     },
   },
   // lib/errors.ts — the only file permitted to define class declarations (Error subclasses)
   {
     files: ["lib/errors.ts"],
     rules: {
-      "no-restricted-syntax": [
-        "error",
-        restrictedSyntax.tsEnumDeclaration,
-        // ClassDeclaration intentionally omitted — lib/errors.ts may export Error subclasses
-        restrictedSyntax.classExpression,
-        restrictedSyntax.processEnv,
-        restrictedSyntax.exportDefault,
-        restrictedSyntax.redirectInTryBlock,
-      ],
+      "no-restricted-syntax": restrictSyntax("processEnv", "exportDefault"),
     },
   },
   // Files permitted to access process.env directly:
   //   lib/env.ts        — the canonical place to read and validate process.env
   //   app/error.tsx     — process.env.NODE_ENV is allowed in Client Components
-  //   instrumentation.ts — process.env["NEXT_RUNTIME"] is allowed (runs before env validation)
+  //   instrumentation.ts — NEXT_RUNTIME decides what goes into each bundle
   {
     files: ["lib/env.ts"],
     rules: {
-      "no-restricted-syntax": [
-        "error",
-        restrictedSyntax.tsEnumDeclaration,
-        restrictedSyntax.classDeclaration,
-        restrictedSyntax.classExpression,
-        // processEnv intentionally omitted — lib/env.ts is the canonical process.env reader
-        restrictedSyntax.exportDefault,
-        restrictedSyntax.redirectInTryBlock,
-      ],
+      "no-restricted-syntax": restrictSyntax(
+        "classDeclaration",
+        "exportDefault",
+      ),
     },
   },
   {
-    files: ["app/error.tsx", "instrumentation.ts", "proxy.ts"],
+    files: ["app/error.tsx", "instrumentation.ts"],
     rules: {
-      "no-restricted-syntax": [
-        "error",
-        restrictedSyntax.tsEnumDeclaration,
-        restrictedSyntax.classDeclaration,
-        restrictedSyntax.classExpression,
-        // processEnv intentionally omitted — these files have documented process.env exceptions
-        // exportDefault intentionally omitted — these are App Router / Next.js root files
-        restrictedSyntax.redirectInTryBlock,
-      ],
+      "no-restricted-syntax": restrictSyntax("classDeclaration"),
     },
   },
-  // layout.tsx — authorization checks and redirects are forbidden; layouts can be bypassed.
-  //
+  // Layouts do not re-run on every navigation, so they must not check authorization.
   {
     files: ["app/**/layout.ts", "app/**/layout.tsx"],
     rules: {
-      "no-restricted-syntax": [
-        "error",
-        restrictedSyntax.tsEnumDeclaration,
-        restrictedSyntax.classDeclaration,
-        restrictedSyntax.classExpression,
-        restrictedSyntax.processEnv,
-        restrictedSyntax.redirectInLayout,
-        restrictedSyntax.redirectInTryBlock,
-        // exportDefault intentionally omitted — layouts require `export default`
-      ],
+      "no-restricted-syntax": restrictSyntax(
+        "classDeclaration",
+        "processEnv",
+        "redirectInLayout",
+      ),
     },
   },
-  // lib/schemas/ files are imported by Client Components for Zod/RHF validation.
+  // lib/schemas/ files are imported by Client Components for validation.
   // They must NOT carry `import 'server-only'` — doing so causes a runtime crash at the
   // client boundary. Move server-only logic to a separate *.server.ts file.
   {
@@ -686,7 +563,7 @@ const eslintConfig = defineConfig([
             {
               name: "server-only",
               message:
-                "lib/schemas/ files are imported by Client Components for Zod/RHF validation. Adding 'server-only' causes a runtime crash at the client boundary. Move server-only logic to a separate *.server.ts file.",
+                "lib/schemas/ files are imported by Client Components for validation. Adding 'server-only' causes a runtime crash at the client boundary. Move server-only logic to a separate *.server.ts file.",
             },
             {
               name: "@/components/ui",
@@ -751,8 +628,6 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-unsafe-assignment": "off",
       "sonarjs/no-duplicate-string": "off", // Allow duplicate strings in tests for clarity
       "sonarjs/parameterized-tests": "off", // Allow explicit repeated tests over it.each for clarity
-      // never commit focused tests — .only silently disables the rest of the suite
-      //
       "no-restricted-syntax": [
         "error",
         {
@@ -773,13 +648,7 @@ const eslintConfig = defineConfig([
   },
   // Config and script files
   {
-    files: [
-      "*.config.ts",
-      "*.config.js",
-      "*.config.mjs",
-      "scripts/**/*.ts",
-      "scripts/**/*.js",
-    ],
+    files: ["*.config.ts", "*.config.js", "*.config.mjs"],
     rules: {
       "no-console": "off",
       // Config files are inherently declarative and long (no logic, only configuration)
@@ -787,14 +656,7 @@ const eslintConfig = defineConfig([
       // Config and script files cannot import from '@/lib/env' (app-layer module) and
       // legitimately read process.env directly for build / test / lint configuration.
       // They also require `export default defineConfig(...)` by convention.
-      "no-restricted-syntax": [
-        "error",
-        restrictedSyntax.tsEnumDeclaration,
-        restrictedSyntax.classDeclaration,
-        restrictedSyntax.classExpression,
-        // processEnv intentionally omitted — config files must read process.env directly
-        // exportDefault intentionally omitted — config files use `export default defineConfig(...)`
-      ],
+      "no-restricted-syntax": restrictSyntax("classDeclaration"),
     },
   },
   // eslint-config-prettier must be last — disables all ESLint rules that Prettier handles,
