@@ -11,7 +11,7 @@ pnpm install
 pnpm dev
 ```
 
-You need the Node.js version in `.nvmrc` and pnpm 10.
+You need the Node.js version in `.nvmrc` and pnpm 10.33.2 or later.
 
 ## Checks
 

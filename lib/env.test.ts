@@ -56,4 +56,12 @@ describe("SKIP_ENV_VALIDATION", () => {
   it.each(["true", "1"])("should skip validation when it is '%s'", (skip) =>
     expect(loadWithInvalidValue(skip)).resolves.toBeDefined(),
   );
+
+  it("should keep the default app URL when validation is skipped", async () => {
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", undefined);
+    vi.stubEnv("SKIP_ENV_VALIDATION", "true");
+    const { env: skipped } = await import("@/lib/env");
+    expect(skipped.NEXT_PUBLIC_APP_URL).toBe("http://localhost:3000");
+  });
 });

@@ -14,11 +14,11 @@ export const metadata: Metadata = {
 const highlights = [
   {
     title: "Cache Components",
-    body: "'use cache', tags and read-your-own-writes, with a working example.",
+    body: "Pages are prerendered, and the parts that need the request stream in.",
   },
   {
     title: "Checked boundaries",
-    body: "Environment variables and request bodies are parsed with Zod.",
+    body: "Environment variables are checked with Zod when the app builds and starts.",
   },
   {
     title: "Security headers",

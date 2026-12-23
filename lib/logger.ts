@@ -24,9 +24,11 @@ const SENSITIVE_FIELD_PATTERNS = [
   "authorization",
   "cookie",
   "credential",
+  "jwt",
   "passwd",
   "password",
   "privatekey",
+  "pwd",
   "secret",
   "token",
   "apikey",
@@ -39,14 +41,32 @@ function isSensitiveField(key: string): boolean {
   );
 }
 
+/** Credentials that end up inside text, such as the message of a failed connection. */
+const CREDENTIALS_IN_TEXT: readonly [RegExp, string][] = [
+  // scheme://user:password@host
+  [/:\/\/[^\s/@:]*:[^\s/@]*@/g, "://[REDACTED]@"],
+  [/\bBearer\s+[\w.~+/=-]{16,}/gi, "Bearer [REDACTED]"],
+  [
+    /((?:api[_-]?key|passwd|password|pwd|secret|token)=)[^\s&"',;]+/gi,
+    "$1[REDACTED]",
+  ],
+];
+
+function redactText(text: string): string {
+  return CREDENTIALS_IN_TEXT.reduce(
+    (result, [pattern, replacement]) => result.replace(pattern, replacement),
+    text,
+  );
+}
+
 function serializeError(
   error: Error,
   ancestors: readonly object[],
 ): LogContext {
   return {
     name: error.name,
-    message: error.message,
-    stack: error.stack,
+    message: redactText(error.message),
+    stack: error.stack === undefined ? undefined : redactText(error.stack),
     // Own enumerable extras such as `code` or `digest`.
     ...redactEntries(Object.entries(error), ancestors),
     ...(error.cause === undefined
@@ -74,6 +94,7 @@ function redactEntries(
  * root: a repeated object on that path is a cycle.
  */
 function redactValue(value: unknown, ancestors: readonly object[]): unknown {
+  if (typeof value === "string") return redactText(value);
   if (typeof value === "bigint") return value.toString();
   if (value === null || typeof value !== "object") return value;
   if (ancestors.includes(value)) return "[Circular]";
@@ -105,9 +126,10 @@ function isNodeServer(): boolean {
 }
 
 function createLogger(bindings: LogContext = {}): Logger {
-  function log(level: LogLevel, msg: string, ctx: LogContext = {}): void {
+  function log(level: LogLevel, text: string, ctx: LogContext = {}): void {
     if (LEVELS[level] < getActiveLevel()) return;
 
+    const msg = redactText(text);
     const merged = { ...bindings, ...ctx };
     const redacted = redact(merged);
 

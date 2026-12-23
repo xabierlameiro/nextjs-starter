@@ -18,6 +18,7 @@ export default defineConfig({
     ],
     setupFiles: ["./vitest.setup.ts"],
     // Keep results the same on machines where Vercel sets its own variables.
+    // Tests do not read .env.local: add a value for each required variable in lib/env.ts.
     env: { VERCEL: "" },
     coverage: {
       provider: "v8",

@@ -151,19 +151,6 @@ export function createDistributedRateLimiter({
   // internal store persists across multiple check() calls on the same limiter.
   const inMemoryLimiter = createRateLimiter({ max, windowMs });
 
-  // Warn at construction time when Upstash is not configured in production.
-  // In-memory fallback does not share state across replicas — rate limits are
-  // not enforced globally in a multi-instance deployment.
-  if (
-    env.NODE_ENV === "production" &&
-    (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN)
-  ) {
-    console.warn(
-      "[rate-limit] createDistributedRateLimiter: UPSTASH_REDIS_REST_URL is not set — " +
-        "falling back to in-memory rate limiting. Rate limits are not shared across replicas.",
-    );
-  }
-
   return {
     async check(key: string): Promise<Result<RateLimitResult, AppError>> {
       const { UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN } = env;

@@ -29,7 +29,11 @@ import { createServerActionGuard } from "@/lib/server-action-abuse-guard";
 import type { ApiResponse } from "@/types";
 
 const inputSchema = z.object({ name: z.string().trim().min(1).max(100) });
-const guard = createServerActionGuard({ max: 5, windowMs: 60_000 });
+const guard = createServerActionGuard({
+  name: "create-item",
+  max: 5,
+  windowMs: 60_000,
+});
 
 export async function createItem(
   _previousState: ApiResponse<{ name: string }> | null,
