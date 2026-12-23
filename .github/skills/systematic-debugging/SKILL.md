@@ -34,6 +34,6 @@ still do not know.
 
 - Unit tests replace `fetch` with a stub that throws, and `vitest.setup.ts` filters some
   `console.error` output.
-- `SKIP_ENV_VALIDATION` turns off the checks in `lib/env.ts`, so a bad value fails later.
+- Tests and CI do not read `.env.local`. `SKIP_ENV_VALIDATION` turns off the checks in `lib/env.ts`, so a bad value fails later.
 - The CSP and Trusted Types block scripts in the browser. Look at the browser console, not only
   at the server log.

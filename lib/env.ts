@@ -8,8 +8,8 @@ import { z } from "zod";
  * Add `import "./lib/env"` at the top of
  * `next.config.ts` so validation runs during `next build`.
  *
- * Set SKIP_ENV_VALIDATION=true in CI or when running builds without a
- * full .env (e.g., `SKIP_ENV_VALIDATION=true pnpm build`).
+ * To build without every variable, for example in a Docker image, run
+ * `SKIP_ENV_VALIDATION=true pnpm build`. It also skips Zod defaults and coercion.
  */
 export const env = createEnv({
   skipValidation: ["1", "true"].includes(
@@ -70,7 +70,6 @@ export const env = createEnv({
   client: {
     NEXT_PUBLIC_APP_URL: z
       .url()
-      .default("http://localhost:3000")
       .describe(
         "Canonical app URL — used for absolute links and OpenGraph metadata",
       ),
@@ -87,7 +86,8 @@ export const env = createEnv({
     UPSTASH_REDIS_REST_TOKEN: process.env["UPSTASH_REDIS_REST_TOKEN"],
     LOG_LEVEL: process.env["LOG_LEVEL"],
     NODE_ENV: process.env.NODE_ENV,
-    NEXT_PUBLIC_APP_URL: process.env["NEXT_PUBLIC_APP_URL"],
+    NEXT_PUBLIC_APP_URL:
+      process.env["NEXT_PUBLIC_APP_URL"] || "http://localhost:3000",
   },
 
   /**

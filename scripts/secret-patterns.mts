@@ -1,3 +1,6 @@
+/** A password for a database on the same machine is not a secret. */
+const NOT_LOCAL = String.raw`(?!(?:localhost|127\.0\.0\.1)(?:[:/\s"']|$))`;
+
 export const secretPatterns = [
   {
     label: "OpenAI API key",
@@ -69,19 +72,19 @@ export const secretPatterns = [
   },
   {
     label: "PostgreSQL connection string with password",
-    pattern: String.raw`postgres(?:ql)?://[^:\s]+:[^@\s]{8,}@`,
+    pattern: String.raw`postgres(?:ql)?://[^:\s]+:[^@\s]{8,}@${NOT_LOCAL}`,
   },
   {
     label: "MySQL connection string with password",
-    pattern: String.raw`mysql://[^:]+:[^@\s]{8,}@`,
+    pattern: String.raw`mysql://[^:]+:[^@\s]{8,}@${NOT_LOCAL}`,
   },
   {
     label: "MongoDB connection string with password",
-    pattern: String.raw`mongodb(\+srv)?://[^:]+:[^@\s]{8,}@`,
+    pattern: String.raw`mongodb(\+srv)?://[^:]+:[^@\s]{8,}@${NOT_LOCAL}`,
   },
   {
     label: "Redis connection string with password",
-    pattern: String.raw`rediss?://[^:\s]*:[^@\s]{8,}@`,
+    pattern: String.raw`rediss?://[^:\s]*:[^@\s]{8,}@${NOT_LOCAL}`,
   },
   {
     label: "Bearer token in Authorization header",

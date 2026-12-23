@@ -191,6 +191,37 @@ describe("logger", () => {
       expect(line.match(/"\[REDACTED\]"/g)?.length).toBe(8);
     });
 
+    it.each([
+      [
+        "connect failed postgres://admin:hunter2pass@db:5432/app",
+        "hunter2pass",
+      ],
+      ["rejected Authorization: Bearer abcdef0123456789", "abcdef0123456789"],
+      ["GET /reset?token=reset-value&lang=es", "reset-value"],
+      ["login with password=hunter2pass", "hunter2pass"],
+    ])("should redact credentials inside text: %s", (text, leaked) => {
+      mockedEnv.NODE_ENV = "production";
+      const write = vi.spyOn(process.stderr, "write").mockReturnValue(true);
+
+      logger.error(text, { message: text, error: new Error(text) });
+
+      const line = String(write.mock.calls[0]?.[0]);
+      expect(line).not.toContain(leaked);
+      expect(line).toContain("[REDACTED]");
+    });
+
+    it("should leave ordinary text unchanged", () => {
+      mockedEnv.NODE_ENV = "production";
+      const write = vi.spyOn(process.stdout, "write").mockReturnValue(true);
+      const text =
+        "GET http://localhost:3000/@me failed: bearer token is missing";
+
+      logger.info(text);
+
+      const line = JSON.parse(String(write.mock.calls[0]?.[0])) as unknown;
+      expect(line).toMatchObject({ msg: text });
+    });
+
     it("should not redact ordinary correlation fields", () => {
       // Over-redaction is the safe direction, but ids used for tracing must survive.
       mockedEnv.NODE_ENV = "production";
