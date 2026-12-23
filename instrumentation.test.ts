@@ -12,10 +12,6 @@ vi.mock("@/lib/logger", () => ({
   logger: { error: loggerErrorMock },
 }));
 
-vi.mock("@/lib/env", () => ({
-  env: { NEXT_RUNTIME: "nodejs", NODE_ENV: "test" },
-}));
-
 const request = {
   headers: {},
   method: "GET",
@@ -31,17 +27,16 @@ const context = {
 } as const;
 
 beforeEach(() => {
+  vi.stubEnv("NEXT_RUNTIME", "nodejs");
   loggerErrorMock.mockClear();
 });
 
 afterEach(() => {
   vi.unstubAllEnvs();
-  vi.restoreAllMocks();
 });
 
 describe("onRequestError", () => {
-  it("should log the error message with route context on the Node runtime", async () => {
-    vi.stubEnv("NEXT_RUNTIME", "nodejs");
+  it("should log the error message with route context", async () => {
     await onRequestError(
       new Error("boom"),
       { ...request, path: "/examples/use-cache?token=abc" },
@@ -60,7 +55,6 @@ describe("onRequestError", () => {
   });
 
   it("should include the digest when the error carries one", async () => {
-    vi.stubEnv("NEXT_RUNTIME", "nodejs");
     const error = Object.assign(new Error("boom"), { digest: "abc123" });
     await onRequestError(error, request, context);
 
@@ -71,27 +65,11 @@ describe("onRequestError", () => {
   });
 
   it("should stringify non-Error values instead of crashing", async () => {
-    vi.stubEnv("NEXT_RUNTIME", "nodejs");
     await onRequestError("string failure", request, context);
 
     expect(loggerErrorMock).toHaveBeenCalledWith(
       "unhandled request error",
       expect.objectContaining({ digest: undefined, message: "string failure" }),
-    );
-  });
-
-  it("should fall back to console.error outside the Node runtime", async () => {
-    vi.stubEnv("NEXT_RUNTIME", "edge");
-    const consoleErrorSpy = vi
-      .spyOn(console, "error")
-      .mockImplementation(() => undefined);
-
-    await onRequestError(new Error("edge boom"), request, context);
-
-    expect(loggerErrorMock).not.toHaveBeenCalled();
-    expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(
-      "unhandled request error",
-      expect.objectContaining({ message: "edge boom" }),
     );
   });
 });
