@@ -91,7 +91,7 @@ it("should call reset when the button is clicked", () => {
 | Environment branch  | `vi.stubEnv`, then `vi.unstubAllEnvs()`       | `app/error.test.tsx`                 |
 | Missing browser API | `vi.stubGlobal`, then `vi.unstubAllGlobals()` | `components/theme-provider.test.tsx` |
 | Time windows        | `vi.useFakeTimers`, `vi.advanceTimersByTime`  | `lib/rate-limit.test.ts`             |
-| Table of cases      | `it.each`                                     | `components/ui/card.test.tsx`        |
+| Table of cases      | `it.each`                                     | `lib/env.test.ts`                    |
 | Zustand store       | `renderHook` + `act`                          | see project-zustand-store            |
 
 `restoreAllMocks` does not undo `stubEnv` or `stubGlobal`, so unstub them yourself.
