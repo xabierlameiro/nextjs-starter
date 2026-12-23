@@ -1,0 +1,25 @@
+{
+  "inputs": [
+    {
+      "description": "Context7 API key, free at https://context7.com",
+      "id": "context7-api-key",
+      "password": true,
+      "type": "promptString"
+    }
+  ],
+  "servers": {
+    "context7": {
+      "args": ["-y", "@upstash/context7-mcp@3.2.2"],
+      "command": "npx",
+      "env": {
+        "CONTEXT7_API_KEY": "${input:context7-api-key}"
+      },
+      "type": "stdio"
+    },
+    "next-devtools": {
+      "args": ["-y", "next-devtools-mcp@0.4.0"],
+      "command": "npx",
+      "type": "stdio"
+    }
+  }
+}
