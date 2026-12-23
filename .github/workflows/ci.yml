@@ -87,6 +87,10 @@ jobs:
           NEXT_PUBLIC_APP_URL: "http://localhost:3000"
         run: pnpm build
 
+      - name: Next.js docs check
+        # Annotates the pull request. Findings are advice, so they do not fail the job.
+        run: pnpm exec next-coverage --github
+
       - name: Bundle size check
         # Logs the 20 largest JS chunks and fails if .next/static exceeds 15 MB.
         # Adjust the threshold (15728640 bytes) as the project grows.

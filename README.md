@@ -20,7 +20,7 @@ A small Next.js 16 app with the parts I kept rebuilding: caching, security heade
 - **Structured logs** with secrets redacted, including uncaught server errors.
 - **Tests.** Vitest, type tests, and Playwright with axe accessibility checks.
 - **Memory leak checks.** `pnpm check` looks for known leak patterns in the source, and `pnpm leak` measures the built app under load.
-- **Checked against the Next.js docs.** `pnpm next:check` reads the docs bundled with the installed version and lists APIs that are misused or worth adopting.
+- **Checked against the Next.js docs.** `pnpm next:check` reads the docs bundled with the installed version and lists APIs that are misused or worth adopting. CI shows the same findings on the pull request.
 - **Agent guardrails.** A Copilot hook blocks file edits that contain credentials or change the lint and TypeScript config. A pre-commit scan covers everyone else.
 
 There is no auth, database or payments. If you need those on day one, [next-forge](https://github.com/vercel/next-forge) or [Next.js Boilerplate](https://github.com/ixartz/Next-js-Boilerplate) will save you more time.
