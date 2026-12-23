@@ -4,6 +4,21 @@ Next.js 16 (App Router, Cache Components, React Compiler), TypeScript strict, Ta
 
 This version of Next.js differs from older ones. Check `node_modules/next/dist/docs/` before using an API you are not sure about. After changing how the app uses Next.js, run `pnpm next:check` and read its findings: it always exits with 0, and a finding is advice, not an order.
 
+## Guides
+
+Before you change one of these, read its guide in `.github/skills/<name>/SKILL.md`:
+
+| Change                               | Guide                      |
+| ------------------------------------ | -------------------------- |
+| Route Handler in `app/api/`          | `project-api-routes`       |
+| Server Action or its form            | `project-server-actions`   |
+| Page, layout, loading or error file  | `project-page-patterns`    |
+| Authorization, `proxy.ts` or the CSP | `project-auth-patterns`    |
+| Component in `components/`           | `project-ui-components`    |
+| Zod schema or environment variable   | `project-zod-schemas`      |
+| Zustand store                        | `project-zustand-store`    |
+| Unit test                            | `project-testing-patterns` |
+
 ## Before you finish
 
 Run `pnpm check` and `pnpm build`. Run `pnpm test:e2e` as well if you changed a page, `proxy.ts`, `next.config.ts` or `lib/csp.ts`. Report failures as they are. The pre-commit hook only checks secrets, lint and formatting, so it does not replace them. Do not skip tests, use `--no-verify`, or loosen a rule to make a check pass.
