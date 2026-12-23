@@ -52,6 +52,10 @@ describe("scan-secrets", () => {
     ["camel case name", `const api${"Key"} = "aB3dE6gHiJ9kLmN2pQrS5tUv";`],
     ["shell export", `export API_${"TOKEN"}=aB3dE6gHiJ9kLmN2pQrS5tUv`],
     ["postgres url", `postgres:${"//"}app:correcthorse@db/app`],
+    [
+      "url on a host that starts like localhost",
+      `postgres:${"//"}app:correcthorse@localhost.example.com/app`,
+    ],
     ["redis url", `redis:${"//"}:correcthorse@cache:6379`],
     ["encrypted key", `-----BEGIN ENCRYPTED ${"PRIVATE"} KEY-----`],
   ])("should detect a credential: %s", (_name, content) => {
@@ -61,6 +65,8 @@ describe("scan-secrets", () => {
   it.each([
     "redis://localhost:6379",
     "postgres://localhost:5432/app",
+    `postgresql:${"//"}postgres:postgres@localhost:5432/app`,
+    `redis:${"//"}:development@127.0.0.1:6379`,
     "const apiKey = env.API_KEY;",
     "re_exported_component_name",
   ])("should allow %s", (content) => {
