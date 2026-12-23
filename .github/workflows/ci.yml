@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+# Add a value here for each required variable in lib/env.ts. Do not use real secrets.
+env:
+  NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+
 concurrency:
   # Use a PR-specific key for pull_request events to prevent one PR from
   # canceling another that targets the same base branch. Pushes still group by ref.
@@ -82,9 +86,6 @@ jobs:
             ${{ runner.os }}-next-${{ hashFiles('pnpm-lock.yaml') }}-
 
       - name: Build
-        env:
-          SKIP_ENV_VALIDATION: "true"
-          NEXT_PUBLIC_APP_URL: "http://localhost:3000"
         run: pnpm build
 
       - name: Next.js docs check
@@ -148,9 +149,6 @@ jobs:
         run: pnpm check
 
       - name: Build
-        env:
-          SKIP_ENV_VALIDATION: "true"
-          NEXT_PUBLIC_APP_URL: "http://localhost:3000"
         run: pnpm build
 
   # example:template-job:end
@@ -215,8 +213,6 @@ jobs:
 
       - name: Run E2E tests
         run: pnpm test:e2e
-        env:
-          NEXT_PUBLIC_APP_URL: "http://localhost:3000"
 
       - name: Upload Playwright report
         if: always()

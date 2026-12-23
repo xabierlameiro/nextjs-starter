@@ -41,14 +41,22 @@ describe("createServerActionGuard", () => {
   });
 
   it("should return ok(undefined) when the request is within the limit", async () => {
-    const guard = createServerActionGuard({ max: 5, windowMs: 60_000 });
+    const guard = createServerActionGuard({
+      name: "test",
+      max: 5,
+      windowMs: 60_000,
+    });
     const result = await guard.check();
     expect(result.isOk()).toBe(true);
     expect(result._unsafeUnwrap()).toBeUndefined();
   });
 
   it("should return err(RateLimitError) once the limit is exceeded", async () => {
-    const guard = createServerActionGuard({ max: 3, windowMs: 60_000 });
+    const guard = createServerActionGuard({
+      name: "test",
+      max: 3,
+      windowMs: 60_000,
+    });
 
     // Exhaust the quota.
     for (let i = 0; i < 3; i++) {
@@ -63,7 +71,11 @@ describe("createServerActionGuard", () => {
   });
 
   it("should apply the limit per IP address", async () => {
-    const guard = createServerActionGuard({ max: 2, windowMs: 60_000 });
+    const guard = createServerActionGuard({
+      name: "test",
+      max: 2,
+      windowMs: 60_000,
+    });
 
     // Exhaust quota for IP A.
     vi.mocked(headers).mockResolvedValue(
@@ -83,7 +95,11 @@ describe("createServerActionGuard", () => {
   });
 
   it("should not grant a new quota when the User-Agent changes", async () => {
-    const guard = createServerActionGuard({ max: 1, windowMs: 60_000 });
+    const guard = createServerActionGuard({
+      name: "test",
+      max: 1,
+      windowMs: 60_000,
+    });
     await guard.check();
 
     vi.mocked(headers).mockResolvedValue(
@@ -96,7 +112,11 @@ describe("createServerActionGuard", () => {
   });
 
   it("should expose retryAfterSeconds on the RateLimitError", async () => {
-    const guard = createServerActionGuard({ max: 1, windowMs: 30_000 });
+    const guard = createServerActionGuard({
+      name: "test",
+      max: 1,
+      windowMs: 30_000,
+    });
 
     await guard.check(); // consume the one allowed request
 
@@ -105,5 +125,51 @@ describe("createServerActionGuard", () => {
     const error = exceeded._unsafeUnwrapErr() as RateLimitError;
     expect(typeof error.retryAfterSeconds).toBe("number");
     expect(error.retryAfterSeconds).toBeGreaterThan(0);
+  });
+
+  describe("with Upstash configured", () => {
+    beforeEach(() => {
+      vi.spyOn(env, "UPSTASH_REDIS_REST_URL", "get").mockReturnValue(
+        "https://example.upstash.io",
+      );
+      vi.spyOn(env, "UPSTASH_REDIS_REST_TOKEN", "get").mockReturnValue(
+        "test-value-for-upstash",
+      );
+    });
+
+    it("should count calls in Upstash so instances share the limit", async () => {
+      const fetchMock = vi
+        .spyOn(globalThis, "fetch")
+        .mockResolvedValue(
+          Response.json([0, 1, 6, 1].map((result) => ({ result }))),
+        );
+      const guard = createServerActionGuard({
+        name: "contact",
+        max: 5,
+        windowMs: 60_000,
+      });
+
+      const result = await guard.check();
+
+      expect(result._unsafeUnwrapErr()).toBeInstanceOf(RateLimitError);
+      expect(fetchMock.mock.calls[0]?.[1]?.body).toContain(
+        `contact:${TEST_IP_A}`,
+      );
+    });
+
+    it("should keep limiting in memory when Upstash fails", async () => {
+      vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("offline"));
+      vi.spyOn(console, "warn").mockReturnValue(undefined);
+      const guard = createServerActionGuard({
+        name: "contact",
+        max: 1,
+        windowMs: 60_000,
+      });
+
+      expect((await guard.check()).isOk()).toBe(true);
+      expect((await guard.check())._unsafeUnwrapErr()).toBeInstanceOf(
+        RateLimitError,
+      );
+    });
   });
 });
