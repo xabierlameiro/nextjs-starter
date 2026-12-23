@@ -7,16 +7,14 @@ description: Conventions for components in components/, CVA variants, Button ver
 
 ## What exists
 
-| File                            | Exports                                                |
-| ------------------------------- | ------------------------------------------------------ |
-| `components/ui/button.tsx`      | `Button`, `buttonVariants`                             |
-| `components/ui/button-link.tsx` | `ButtonLink`                                           |
-| `components/ui/badge.tsx`       | `Badge`, `badgeVariants`                               |
-| `components/ui/card.tsx`        | `Card` and its header, title, content and footer parts |
-| `components/skip-link.tsx`      | `SkipLink`                                             |
-| `components/theme-toggle.tsx`   | `ThemeToggle`                                          |
-| `components/theme-provider.tsx` | `ThemeProvider`                                        |
-| `lib/utils.ts`                  | `cn` (`clsx` + `tailwind-merge`)                       |
+| File                            | Exports                          |
+| ------------------------------- | -------------------------------- |
+| `components/ui/button.tsx`      | `Button`, `buttonVariants`       |
+| `components/ui/button-link.tsx` | `ButtonLink`                     |
+| `components/skip-link.tsx`      | `SkipLink`                       |
+| `components/theme-toggle.tsx`   | `ThemeToggle`                    |
+| `components/theme-provider.tsx` | `ThemeProvider`                  |
+| `lib/utils.ts`                  | `cn` (`clsx` + `tailwind-merge`) |
 
 ## Rules
 
@@ -72,7 +70,6 @@ export function Callout({ tone, className, ...props }: Readonly<CalloutProps>) {
 - `isLoading` sets `aria-busy`, shows a spinner and disables the button, whatever `disabled`
   says.
 - `ButtonLink` wraps `next/link`, keeps typed routes and accepts anchor attributes.
-- `CardTitle` renders `h2` by default; set `as` to keep the heading order correct.
 
 ## Accessibility
 

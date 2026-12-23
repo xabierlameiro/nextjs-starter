@@ -42,10 +42,8 @@ export default defineConfig({
         "app/page.tsx",
         "components/skip-link.tsx",
         "components/theme-provider.tsx",
-        "components/ui/badge.tsx",
         "components/ui/button-link.tsx",
         "components/ui/button.tsx",
-        "components/ui/card.tsx",
         // Next.js Route Handlers — file conventions like page.tsx/layout.tsx;
         // integration-tested at the HTTP layer, not via Vitest unit coverage.
         "app/**/route.ts",
