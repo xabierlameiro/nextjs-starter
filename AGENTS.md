@@ -19,6 +19,8 @@ Before you change one of these, read its guide in `.github/skills/<name>/SKILL.m
 | Zustand store                        | `project-zustand-store`    |
 | Unit test                            | `project-testing-patterns` |
 
+If the cause of a failure is unclear, read `systematic-debugging` before you change code.
+
 ## Before you finish
 
 Run `pnpm check` and `pnpm build`. Run `pnpm test:e2e` as well if you changed a page, `proxy.ts`, `next.config.ts` or `lib/csp.ts`. Report failures as they are. The pre-commit hook only checks secrets, lint and formatting, so it does not replace them. Do not skip tests, use `--no-verify`, or loosen a rule to make a check pass.
