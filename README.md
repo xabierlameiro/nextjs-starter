@@ -70,7 +70,7 @@ I also write three of the tools used here: [`next-leak`](https://github.com/xabi
 
 ## Working with agents
 
-[`AGENTS.md`](AGENTS.md) holds the project rules. Copilot, Claude Code and Codex read it. [`.github/skills`](.github/skills) has ten short guides for this codebase, such as how to write a Route Handler or a test. The guardrail hook in [`.github/hooks`](.github/hooks/hooks.json) runs in Copilot only.
+[`AGENTS.md`](AGENTS.md) holds the project rules. Copilot, Claude Code and Codex read it. [`.github/skills`](.github/skills) has eleven short guides, such as how to write a Route Handler or a test. The guardrail hook in [`.github/hooks`](.github/hooks/hooks.json) runs in Copilot only.
 
 ## Status
 
