@@ -53,6 +53,33 @@ test.describe("API health endpoint", () => {
   });
 });
 
+test.describe("Web app manifest", () => {
+  test("should list icons that exist at the declared size", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/");
+    const href = await page
+      .locator('link[rel="manifest"]')
+      .getAttribute("href");
+    const response = await request.get(href ?? "");
+    expect(response.status()).toBe(200);
+
+    const { icons } = (await response.json()) as {
+      icons: { sizes: string; src: string }[];
+    };
+    expect(icons.map(({ sizes }) => sizes)).toContain("512x512");
+
+    for (const { src, sizes } of icons) {
+      const icon = await request.get(src);
+      expect(icon.headers()["content-type"]).toBe("image/png");
+      // A PNG stores its width and height as 32-bit integers at bytes 16 and 20.
+      const png = await icon.body();
+      expect(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`).toBe(sizes);
+    }
+  });
+});
+
 // example:tests:start
 test.describe("Cache example", () => {
   test("should show a new timestamp after refreshing", async ({ page }) => {
