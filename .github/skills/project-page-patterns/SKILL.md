@@ -49,7 +49,7 @@ export default function AboutPage() {
 ```
 
 The root layout applies the title template `%s | APP_NAME`. Export `viewport` separately
-from `metadata`.
+from `metadata`. Add public pages to `app/sitemap.ts` too.
 
 ## Cached data
 
