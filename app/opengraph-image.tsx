@@ -1,11 +1,7 @@
 import { ImageResponse } from "next/og";
 import { APP_DESCRIPTION, APP_NAME } from "@/lib/constants";
 
-// Custom font loading: use loadOgFont() from @/lib/og-font for .woff fonts only.
-// Satori (next/og) does NOT support .woff2 — using it will crash OG image generation.
-// Edge runtime is intentional — ImageResponse initialises faster on edge.
-// The build warning about "disables static generation" is expected and harmless:
-// OG images are always dynamically generated and never statically pre-rendered.
+// ImageResponse reads .woff, .ttf and .otf fonts, but not .woff2.
 // APP_NAME is also used in JSX below; export...from avoids an intermediate const.
 export { APP_NAME as alt } from "@/lib/constants";
 

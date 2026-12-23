@@ -5,9 +5,8 @@ const config: KnipConfig = {
     "app/**/{icon,apple-icon,opengraph-image}.tsx",
     "scripts/*.mts",
     "lib/**/*.test-d.ts",
-    // Meant to be used by projects built on this template, so unused exports are fine.
-    "components/**/*.tsx",
-    "lib/*.ts",
+    // Nothing uses these once `pnpm clean:template` removes the examples.
+    "lib/{rate-limit,server-action-abuse-guard}.ts",
     "types/index.ts",
   ],
   project: [

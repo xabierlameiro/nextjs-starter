@@ -180,4 +180,3 @@ type Logger = {
 const logger = createLogger();
 
 export { logger };
-export type { LogContext, Logger, LogLevel };

@@ -95,9 +95,8 @@ Server Component.
 
 ## Errors
 
-`lib/errors.ts` provides `AppError`, `NotFoundError`, `ValidationError`, `RateLimitError`,
-`ServiceUnavailableError` and `AppResult<T>`. Use them in server-side functions, then map
-the failure to `ApiResponse<T>` at the action boundary.
+`lib/errors.ts` provides `AppError`, `RateLimitError` and `AppResult<T>`. Extend `AppError`
+for your own errors, use them in server-side functions, then map the failure to `ApiResponse<T>` at the action boundary.
 
 ## Testing
 
