@@ -26,7 +26,11 @@ export type ContactFormState = {
   values: ContactValues;
 };
 
-const guard = createServerActionGuard({ max: 10, windowMs: 60_000 });
+const guard = createServerActionGuard({
+  name: "contact-form",
+  max: 10,
+  windowMs: 60_000,
+});
 
 function getText(formData: FormData, field: string): string {
   const value = formData.get(field);
