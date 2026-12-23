@@ -1,7 +1,5 @@
 import { ImageResponse } from "next/og";
 
-// Edge runtime initialises ImageResponse faster.
-
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
