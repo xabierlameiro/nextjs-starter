@@ -32,9 +32,6 @@ export default defineConfig({
     reuseExistingServer: !process.env["CI"],
     timeout: 120_000,
     env: {
-      // SKIP_ENV_VALIDATION bypasses .default() in @t3-oss/env-nextjs, so the
-      // public URL must be supplied explicitly to prevent `new URL(undefined)`.
-      SKIP_ENV_VALIDATION: "true",
       NEXT_PUBLIC_APP_URL: process.env["NEXT_PUBLIC_APP_URL"] ?? BASE_URL,
     },
   },
