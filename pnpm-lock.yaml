@@ -127,8 +127,8 @@ importers:
         specifier: ^17.2.0
         version: 17.7.0
       next-coverage:
-        specifier: 0.5.0
-        version: 0.5.0
+        specifier: 0.6.0
+        version: 0.6.0
       next-leak:
         specifier: 0.38.3
         version: 0.38.3
@@ -2927,8 +2927,8 @@ packages:
     resolution: {integrity: sha512-kOCT/1MCPAxY5iUV3wytNFUMUolzuwd/VF/1KCx7kf6CutrOsTie+84zTGTpgQycjvfLdBBdvBvFLqFD2c0wkQ==}
     engines: {node: '>=18'}
 
-  next-coverage@0.5.0:
-    resolution: {integrity: sha512-Cb8KAuNKdli931Ud1u5s95cBXYj6lPCEpT+era35dghoJ4k+WV6fEnZf4C/bVmu5a8nPD9mESBp5akRXcYqwPQ==}
+  next-coverage@0.6.0:
+    resolution: {integrity: sha512-CmygyRuK0KJJzge8xDt6sUPkLo0vWVMFKOUek82st5LYBtps0uWV8DQSH0XGo6W2Ckrlfype0T+RDytvbgbcUQ==}
     engines: {node: '>=20.19.0'}
     hasBin: true
 
@@ -6292,7 +6292,7 @@ snapshots:
     optionalDependencies:
       '@rollup/rollup-linux-x64-gnu': 4.71.0
 
-  next-coverage@0.5.0:
+  next-coverage@0.6.0:
     dependencies:
       typescript: 6.0.3
       yaml: 2.9.1

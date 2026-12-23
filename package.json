@@ -84,7 +84,7 @@
     "jsdom": "^31.3.0",
     "knip": "^6.29.0",
     "lint-staged": "^17.2.0",
-    "next-coverage": "0.5.0",
+    "next-coverage": "0.6.0",
     "next-leak": "0.38.3",
     "prettier": "^3.9.6",
     "tailwindcss": "^4.3.3",
