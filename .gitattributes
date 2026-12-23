@@ -1,0 +1,4 @@
+pnpm-lock.yaml linguist-generated
+next-env.d.ts linguist-generated
+*.md linguist-documentation
+scripts/*.mts linguist-language=TypeScript

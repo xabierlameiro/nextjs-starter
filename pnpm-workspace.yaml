@@ -1,0 +1,17 @@
+# Dependencies whose install scripts are deliberately not run.
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver
+  - esbuild
+
+# Wait a week before installing a new release, so a compromised package has time
+# to be reported. In minutes.
+minimumReleaseAge: 10080
+# Next.js ships security patches here, so these are installed as soon as they land.
+minimumReleaseAgeExclude:
+  - next
+  - "@next/*"
+  - eslint-config-next
+  # Written by the maintainer of this template. Remove these lines after 2026-12-29.
+  - dotenv-codegen@0.4.0
+  - next-coverage@0.5.0
