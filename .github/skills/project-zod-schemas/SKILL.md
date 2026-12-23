@@ -73,7 +73,10 @@ runtimeEnv: {
 - `.optional()` yields `string | undefined`; `.default()` always yields a value.
 - Numbers need `z.coerce.number()`, since variables arrive as strings.
 - Add the variable to `.env.example` too. `pnpm env:check` compares `.env.local` with it and
-  reports misspelled names, which `createEnv` ignores.
+  reports misspelled names, which `createEnv` ignores. Mark it `# @required` or `# @optional`.
+- A required variable also needs a test value in `vitest.config.ts` (`test.env`) and in the
+  `env` block of `.github/workflows/ci.yml`, because neither reads `.env.local`. Set the real
+  value where you deploy.
 - `SKIP_ENV_VALIDATION=true` skips validation, including defaults and coercion.
 
 ## server-only
