@@ -202,7 +202,7 @@ describe("logger", () => {
       ["GET /reset?token=reset-value&lang=es", "reset-value"],
       ["login with password=hunter2pass", "hunter2pass"],
       ["config password: hunter2pass", "hunter2pass"],
-      ['login with password="hunter2 pass"', 'pass"'],
+      ['login with password="two words"', "words"],
       ['body {"password":"hunter2pass"}', "hunter2pass"],
       [String.raw`body "{\"password\":\"hunter2pass\"}"`, "hunter2pass"],
       ["rejected Authorization: Basic aHVudGVyMg==", "aHVudGVyMg"],
