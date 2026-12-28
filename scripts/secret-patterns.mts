@@ -24,7 +24,11 @@ export const secretPatterns = [
   },
   {
     label: "GitHub app token",
-    pattern: "ghs_[a-zA-Z0-9]{36}",
+    pattern: "gh[su]_[a-zA-Z0-9]{36}",
+  },
+  {
+    label: "GitLab token",
+    pattern: "glpat-[a-zA-Z0-9_-]{20,}",
   },
   {
     label: "GitHub fine-grained PAT",
@@ -32,7 +36,7 @@ export const secretPatterns = [
   },
   {
     label: "AWS access key ID",
-    pattern: "AKIA[0-9A-Z]{16}",
+    pattern: "(?:AKIA|ASIA)[0-9A-Z]{16}",
   },
   {
     label: "AWS secret access key assignment",
@@ -64,11 +68,20 @@ export const secretPatterns = [
   },
   {
     label: "Generic token assignment",
-    pattern: String.raw`[A-Z0-9_]*(TOKEN|SECRET|API_KEY|SECRET_KEY)\s*=\s*["'][^"']{16,}["']`,
+    pattern: String.raw`(TOKEN|SECRET|API_KEY|SECRET_KEY)\s*=\s*["'][^"']{16,}["']`,
+  },
+  {
+    label: "Generic password assignment",
+    pattern: String.raw`PASSWORD\s*=\s*["'][^\s"'$<{]{16,}["']`,
+  },
+  {
+    // Mixed case and a digit, so that names such as "contact-form-draft" are allowed.
+    label: "Generic key assignment",
+    pattern: String.raw`_KEY\s*=\s*["'](?=[^"']*[a-z])(?=[^"']*[A-Z])(?=[^"']*\d)[^\s"'$<{]{16,}["']`,
   },
   {
     label: "Unquoted dotenv secret",
-    pattern: String.raw`(?:^|\n)(?:export\s+)?[A-Z0-9_]*(TOKEN|SECRET|PASSWORD|_KEY)=[^\s"'$<{]{16,}`,
+    pattern: String.raw`(?:^|\n)[ \t]*(?:-[ \t]+)?(?:export[ \t]+)?[A-Z0-9_]*(TOKEN|SECRET|PASSWORD|_KEY)=[^\s"'$<{]{16,}`,
   },
   {
     label: "PostgreSQL connection string with password",

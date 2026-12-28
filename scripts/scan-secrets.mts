@@ -6,7 +6,7 @@ import { secretPatterns } from "./secret-patterns.mjs";
  */
 function removeAllowedLines(content: string): string {
   return content.replaceAll(
-    /^\s*(?:\/\/|#|--|;|\/\*|\*|<!--)\s*allow-secret-scan\s*:[ \t]*[^\n]{8,}(?:\n[^\n]*)?/gm,
+    /^[ \t]*(?:\/\/|#|--|;|\/\*|\*|<!--)\s*allow-secret-scan\s*:[ \t]*[^\n]{8,}(?:\n[^\n]*)?/gm,
     "",
   );
 }

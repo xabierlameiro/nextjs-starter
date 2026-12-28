@@ -20,6 +20,10 @@ function git(...args: string[]) {
 function stageAndScan(file: string, content: string) {
   writeFileSync(join(repo, file), content);
   git("add", file);
+  return scan();
+}
+
+function scan() {
   return spawnSync(
     process.execPath,
     [
@@ -49,6 +53,15 @@ describe("scan-staged", () => {
   it("should reject a credential when git is set to always use colour", () => {
     git("config", "color.ui", "always");
     expect(stageAndScan("config.ts", fakeKey).status).toBe(1);
+  });
+
+  it("should scan files and lines that look like Git syntax", () => {
+    expect(stageAndScan("a.ts", `++ ${fakeKey}`).status).toBe(1);
+    git("rm", "-q", "--cached", "a.ts");
+    writeFileSync(join(repo, ":b.ts"), fakeKey);
+    git("add", "--all", ".");
+    git("rm", "-q", "--cached", "a.ts");
+    expect(scan().status).toBe(1);
   });
 
   it("should accept ordinary changes and fake keys in tests", () => {
