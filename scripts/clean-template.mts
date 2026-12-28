@@ -80,9 +80,13 @@ export function setAppName(content: string, name: string): string {
 
 function main() {
   if (!process.argv.includes("--force")) {
-    const { status, stdout } = spawnSync("git", ["status", "--porcelain"], {
-      encoding: "utf8",
-    });
+    const { status, stdout } = spawnSync(
+      "git",
+      ["status", "--porcelain", "--untracked-files=all"],
+      {
+        encoding: "utf8",
+      },
+    );
     if (status !== 0 || stdout !== "") {
       console.error(
         status === 0
