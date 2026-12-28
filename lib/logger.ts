@@ -24,7 +24,9 @@ const SENSITIVE_FIELD_PATTERNS = [
   "authorization",
   "cookie",
   "credential",
+  "encryptionkey",
   "jwt",
+  "passphrase",
   "passwd",
   "password",
   "privatekey",
@@ -41,13 +43,27 @@ function isSensitiveField(key: string): boolean {
   );
 }
 
+// name=value, name: value and JSON, which can be escaped inside a string.
+const SECRET_NAME = String.raw`(?:api[_-]?key|passphrase|passwd|password|pwd|secret|token)\\?["']?\s*[:=]\s*`;
+const SECRET_VALUES = [
+  String.raw`\\"[^"]*"`,
+  String.raw`"(?:[^"\\]|\\.)*"?`,
+  `'[^']*'?`,
+  String.raw`[^\s&"',;]+`,
+];
+
 /** Credentials that end up inside text, such as the message of a failed connection. */
 const CREDENTIALS_IN_TEXT: readonly [RegExp, string][] = [
-  // scheme://user:password@host
-  [/:\/\/[^\s/@:]*:[^\s/@]*@/g, "://[REDACTED]@"],
+  // scheme://user:password@host and scheme://token@host
+  [/:\/\/[^\s/?#"'<>]*@/g, "://[REDACTED]@"],
+  // The scheme is optional: Authorization: Basic abc
+  [
+    /(authorization\\?["']?\s*[:=]\s*\\?["']?)(?:\w+\s+)?[^\s"',;\\]+/gi,
+    "$1[REDACTED]",
+  ],
   [/\bBearer\s+[\w.~+/=-]{16,}/gi, "Bearer [REDACTED]"],
   [
-    /((?:api[_-]?key|passwd|password|pwd|secret|token)=)[^\s&"',;]+/gi,
+    new RegExp(`(${SECRET_NAME})(?:${SECRET_VALUES.join("|")})`, "gi"),
     "$1[REDACTED]",
   ],
 ];
