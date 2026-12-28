@@ -69,11 +69,20 @@ function getEditedFiles(strings: [string, string][]): string[] {
     .filter(([key]) => /^(?:path|file_?path)$/i.test(key))
     .map(([, value]) => value);
   const fromPatch = strings.flatMap(([, value]) =>
-    [...value.matchAll(/^\*\*\* (?:Add|Update|Delete) File: (.+)$/gm)].map(
-      (match) => match[1] ?? "",
-    ),
+    [
+      ...value.matchAll(
+        /^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+)$/gm,
+      ),
+    ].map((match) => match[1] ?? ""),
   );
   return [...fromArguments, ...fromPatch].map((file) => file.trim());
+}
+
+/** What the call writes: not the text it replaces or the lines a patch removes. */
+function getWrittenText([key, value]: [string, string]): string {
+  if (/^old_?(?:str|string|text)$/i.test(key)) return "";
+  if (!value.includes("*** Begin Patch")) return value;
+  return value.replaceAll(/^-.*$/gm, "").replaceAll(/^\+/gm, "");
 }
 
 /** Returns the reason to deny the call, or undefined to allow it. */
@@ -98,7 +107,7 @@ export function getDenyReason(
   }
 
   return strings
-    .map(([, value]) => scanSecrets(value))
+    .map((entry) => scanSecrets(getWrittenText(entry)))
     .find((result) => !result.isAllowed)?.reason;
 }
 

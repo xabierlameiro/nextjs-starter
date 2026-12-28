@@ -53,6 +53,29 @@ describe("agent-guard", () => {
     );
   });
 
+  it("should deny a patch that moves a file onto protected configuration", () => {
+    const toolArgs =
+      "*** Begin Patch\n*** Update File: a.ts\n*** Move to: eslint.config.ts\n";
+    expect(getDenyReason({ toolName: "apply_patch", toolArgs })).toContain(
+      "eslint.config.ts",
+    );
+  });
+
+  it("should check the lines a patch adds, not the ones it removes", () => {
+    const line = `API_KEY=${"aB3dE6gH9jK2mN5pQ8sT"}`;
+    const patch = (sign: string) => ({
+      toolName: "apply_patch",
+      toolArgs: `*** Begin Patch\n*** Update File: a.txt\n${sign}${line}\n`,
+    });
+    expect(getDenyReason(patch("+"))).toBeTruthy();
+    expect(getDenyReason(patch("-"))).toBeUndefined();
+  });
+
+  it("should allow an edit that removes a credential", () => {
+    const toolArgs = { path: "lib/a.ts", old_str: fakeKey, new_str: "" };
+    expect(getDenyReason({ toolName: "edit", toolArgs })).toBeUndefined();
+  });
+
   it("should allow ordinary writes and read-only tools", () => {
     const toolArgs = { path: "app/page.tsx", new_str: "<main />" };
     expect(getDenyReason({ toolName: "edit", toolArgs })).toBeUndefined();
