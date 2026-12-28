@@ -5,8 +5,7 @@ import { z } from "zod";
  * Type-safe environment variables validated at build time and startup.
  * Add all env vars here — never use `process.env.*` directly elsewhere.
  *
- * Add `import "./lib/env"` at the top of
- * `next.config.ts` so validation runs during `next build`.
+ * `next.config.ts` imports this file, so validation runs during `next build`.
  *
  * To build without every variable, for example in a Docker image, run
  * `SKIP_ENV_VALIDATION=true pnpm build`. It also skips Zod defaults and coercion.

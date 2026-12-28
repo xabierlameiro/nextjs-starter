@@ -45,7 +45,6 @@ One logical change per commit.
 - The type is one of the table above.
 - The subject is entirely lower case, acronyms included.
 - The subject is 15 to 72 characters.
-- Generic subjects such as `updates` or `wip` are rejected.
 - No trailer is required, for `feat` or any other type.
 
 Write the subject in the imperative ("add", not "added") and explain the reason in the body
