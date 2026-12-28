@@ -2,7 +2,8 @@
  * setup-env.mts
  *
  * Creates .env.local from .env.example.
- * Runs automatically via the "postinstall" npm lifecycle hook.
+ * Runs before `pnpm dev` and not on install, because .env.local also applies to
+ * production builds and wins over .env.production.
  *
  * Safe guards:
  *   - Skips in CI environments (CI=true)
