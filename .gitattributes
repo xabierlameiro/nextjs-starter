@@ -1,3 +1,6 @@
+# Prettier and the Git hooks need LF, also on Windows.
+* text=auto eol=lf
+
 pnpm-lock.yaml linguist-generated
 next-env.d.ts linguist-generated
 *.md linguist-documentation

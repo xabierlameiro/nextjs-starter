@@ -170,6 +170,7 @@ describe("logger", () => {
         apiKey: "ak-leak",
         api_key: "ak2-leak",
         clientSecret: "cs-leak",
+        passphrase: "pp-leak",
         privateKey: "pk-leak",
         refreshToken: "rt-leak",
         "set-cookie": "sc-leak",
@@ -182,13 +183,14 @@ describe("logger", () => {
         "ak-leak",
         "ak2-leak",
         "cs-leak",
+        "pp-leak",
         "pk-leak",
         "rt-leak",
         "sc-leak",
         "pw-leak",
       ])
         expect(line, `${leaked} was logged in the clear`).not.toContain(leaked);
-      expect(line.match(/"\[REDACTED\]"/g)?.length).toBe(8);
+      expect(line.match(/"\[REDACTED\]"/g)?.length).toBe(9);
     });
 
     it.each([
@@ -199,6 +201,13 @@ describe("logger", () => {
       ["rejected Authorization: Bearer abcdef0123456789", "abcdef0123456789"],
       ["GET /reset?token=reset-value&lang=es", "reset-value"],
       ["login with password=hunter2pass", "hunter2pass"],
+      ["config password: hunter2pass", "hunter2pass"],
+      ['login with password="two words"', "words"],
+      ['body {"password":"hunter2pass"}', "hunter2pass"],
+      [String.raw`body "{\"password\":\"hunter2pass\"}"`, "hunter2pass"],
+      ["rejected Authorization: Basic aHVudGVyMg==", "aHVudGVyMg"],
+      ["clone https://hunter2pass@host/repo", "hunter2pass"],
+      ["connect failed postgres://admin:one@hunter2pass@db/app", "hunter2pass"],
     ])("should redact credentials inside text: %s", (text, leaked) => {
       mockedEnv.NODE_ENV = "production";
       const write = vi.spyOn(process.stderr, "write").mockReturnValue(true);

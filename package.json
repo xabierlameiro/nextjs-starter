@@ -4,8 +4,7 @@
   "private": true,
   "packageManager": "pnpm@10.33.2+sha512.a90faf6feeab71ad6c6e57f94e0fe1a12f5dcc22cd754db40ae9593eb6a3e0b6b12e3540218bb37ae083404b1f2ce6db2a4121e979829b4aff94b99f49da1cf8",
   "scripts": {
-    "postinstall": "tsx scripts/setup-env.mts",
-    "dev": "next dev",
+    "dev": "node scripts/setup-env.mts && next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint --max-warnings=0",
@@ -24,7 +23,7 @@
     "test:e2e:headed": "playwright test --headed",
     "analyze": "SKIP_ENV_VALIDATION=true next analyze",
     "knip": "knip",
-    "prepare": "husky",
+    "prepare": "husky || true",
     "secrets:staged": "tsx scripts/scan-staged.mts",
     "check": "pnpm format:check && pnpm lint && pnpm type-check && pnpm knip && pnpm test:coverage && pnpm test:types && pnpm test:scripts && pnpm leak:scan",
     "leak:scan": "next-leak scan --fail-on any",

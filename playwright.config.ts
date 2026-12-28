@@ -29,7 +29,8 @@ export default defineConfig({
     // Locally the build runs as part of the server startup command.
     command: process.env["CI"] ? "pnpm start" : "pnpm build && pnpm start",
     url: BASE_URL,
-    reuseExistingServer: !process.env["CI"],
+    // A dev server on the same port would pass for the production build.
+    reuseExistingServer: Boolean(process.env["PLAYWRIGHT_BASE_URL"]),
     timeout: 120_000,
     env: {
       NEXT_PUBLIC_APP_URL: process.env["NEXT_PUBLIC_APP_URL"] ?? BASE_URL,

@@ -16,12 +16,13 @@ You need the Node.js version in `.nvmrc` and pnpm 10.33.2 or later.
 ## Checks
 
 ```bash
+pnpm exec playwright install chromium # only once
 pnpm check
 pnpm build
 pnpm test:e2e
 ```
 
-The pre-commit hook scans staged changes for credentials, and runs ESLint and Prettier on staged files. CI runs all three commands above, so run them before you push.
+The pre-commit hook scans staged changes for credentials, and runs ESLint and Prettier on staged files. CI runs the same checks, so run them before you push.
 
 ## Commits and pull requests
 

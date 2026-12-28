@@ -20,7 +20,9 @@ const files = git("diff", "--cached", "--name-only", "--diff-filter=d", "-z")
 
 let hasSecret = false;
 for (const file of files) {
-  const added = git(
+  const diff = git(
+    // Without this, a name that starts with ":" is read as a pattern.
+    "--literal-pathspecs",
     "diff",
     "--cached",
     "--unified=0",
@@ -29,9 +31,12 @@ for (const file of files) {
     "--no-textconv",
     "--",
     file,
-  )
-    .split("\n")
-    .filter((line) => line.startsWith("+") && !line.startsWith("+++ "))
+  ).split("\n");
+  // The lines before the first hunk are the file header.
+  const firstHunk = diff.findIndex((line) => line.startsWith("@@"));
+  const added = diff
+    .slice(firstHunk === -1 ? diff.length : firstHunk)
+    .filter((line) => line.startsWith("+"))
     .map((line) => line.slice(1))
     .join("\n");
   const { isAllowed, reason } = scanSecrets(added);
