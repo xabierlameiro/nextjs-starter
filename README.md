@@ -19,7 +19,7 @@ If you need auth or payments now, [Next.js Boilerplate](https://github.com/ixart
 
 **Checks**
 
-- **Next.js docs.** `pnpm next:check` compares the project with the docs of the installed version and lists APIs that are misused or worth adopting. CI shows the findings on the pull request.
+- **Next.js docs.** `pnpm next:check` compares the project with the docs of the installed version and lists the rules it breaks. CI shows the findings on the pull request.
 - **Memory leaks.** `pnpm leak` measures the built app under load, route by route. `pnpm check` also scans the source, but only for two known patterns.
 - **Agent rules.** Lint and types enforce part of [`AGENTS.md`](AGENTS.md). In Copilot, a hook also stops file edits that contain a known credential format or change the lint and TypeScript config. It does not look at shell commands.
 - **Tests.** Vitest, type tests, and Playwright with axe accessibility checks.
@@ -47,7 +47,7 @@ pnpm prepare
 pnpm dev
 ```
 
-`pnpm prepare` turns on the Git hooks, because `create-next-app` installs packages before it creates the repository. Installing also creates `.env.local` from `.env.example`.
+`pnpm prepare` turns on the Git hooks, because `create-next-app` installs packages before it creates the repository. The first `pnpm dev` creates `.env.local` from `.env.example`.
 
 You can also select **Use this template** on GitHub, clone your repository and run `pnpm install`.
 
@@ -71,7 +71,7 @@ This deletes the example routes and their tests, and names the project after its
 | `pnpm test:e2e`   | Playwright tests against a production build                                                 |
 | `pnpm analyze`    | Show what is in the client bundle                                                           |
 | `pnpm env:check`  | Compare `.env.local` with `.env.example` and report misspelled names and wrong values       |
-| `pnpm next:check` | Compare the project with the docs of the installed Next.js and list what to fix or adopt    |
+| `pnpm next:check` | Compare the project with the docs of the installed Next.js and list the rules it breaks     |
 | `pnpm leak`       | Build and measure memory under load, route by route. Takes a few minutes, on Linux or macOS |
 
 Run `pnpm exec playwright install chromium` once before the end-to-end tests.
