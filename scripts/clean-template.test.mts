@@ -1,4 +1,13 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -76,6 +85,36 @@ describe("guides", () => {
       const content = readFileSync(guide, "utf8");
       const mentions = EXAMPLE_PATHS.filter((path) => content.includes(path));
       expect(mentions, guide).toEqual([]);
+    }
+  });
+});
+
+describe("uncommitted work", () => {
+  it("should stop when Git hides an untracked file", () => {
+    const cwd = mkdtempSync(join(tmpdir(), "clean-template-"));
+    // Git sets GIT_* variables while a hook runs; they would point at this repository.
+    const env = Object.fromEntries(
+      Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
+    ) as NodeJS.ProcessEnv;
+    try {
+      spawnSync("git", ["init", "-q"], { cwd, env });
+      spawnSync("git", ["config", "status.showUntrackedFiles", "no"], {
+        cwd,
+        env,
+      });
+      writeFileSync(join(cwd, "mine.txt"), "work in progress");
+      const { status, stderr } = spawnSync(
+        process.execPath,
+        [
+          join(root, "node_modules/tsx/dist/cli.mjs"),
+          join(root, "scripts/clean-template.mts"),
+        ],
+        { cwd, encoding: "utf8", env },
+      );
+      expect(status).toBe(1);
+      expect(stderr).toContain("Commit or stash");
+    } finally {
+      rmSync(cwd, { force: true, recursive: true });
     }
   });
 });
