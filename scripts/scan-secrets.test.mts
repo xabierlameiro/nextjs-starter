@@ -169,4 +169,35 @@ describe("scan-secrets", () => {
     expect(result.isAllowed).toBe(false);
     expect(result.match?.label).toBe("Google API key");
   });
+
+  const value = "aB3dE6gH9jK2mN5pQ8sT1vW4";
+
+  it.each([
+    ["quoted password", `DB_PASSWORD="${value}"`],
+    ["quoted provider key", `STRIPE_KEY="${value}"`],
+    ["indented variable", `  API_KEY=${value}`],
+    ["variable in a YAML list", `  - API_KEY=${value}`],
+    ["GitLab token", `glpat-${value}`],
+    ["GitHub user token", `ghu_${"a".repeat(36)}`],
+    ["temporary AWS key", `ASIA${"ABCDEFGHIJKLMNOP"}`],
+  ])("should detect a %s", (_name, content) => {
+    expect(scanSecrets(content).isAllowed).toBe(false);
+  });
+
+  it.each([
+    'const STORAGE_KEY = "contact-form-draft-value";',
+    'const WRONG_PASSWORD = "The password is not correct";',
+    'DB_PASSWORD="${DATABASE_PASSWORD_FROM_CI}"',
+  ])("should allow %s", (content) => {
+    expect(scanSecrets(content).isAllowed).toBe(true);
+  });
+
+  it.each([
+    ["upper-case text", "A"],
+    ["blank lines", "\n"],
+  ])("should scan long %s quickly", (_name, character) => {
+    const start = performance.now();
+    scanSecrets(character.repeat(100_000));
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
 });
