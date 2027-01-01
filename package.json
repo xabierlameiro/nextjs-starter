@@ -52,7 +52,7 @@
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.6.0",
     "zod": "^4.4.3",
-    "zustand": "^5.0.14"
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.1",
@@ -64,7 +64,7 @@
     "@types/node": "^26.1.1",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.4",
+    "@vitejs/plugin-react": "^6.4.0",
     "@vitest/coverage-v8": "5.1.2",
     "axe-playwright": "^2.2.2",
     "babel-plugin-react-compiler": "^1.0.0",
@@ -78,8 +78,8 @@
     "husky": "^9.1.7",
     "jiti": "^2.7.0",
     "jsdom": "^31.3.0",
-    "knip": "^6.29.0",
-    "lint-staged": "^17.2.0",
+    "knip": "^6.58.0",
+    "lint-staged": "^17.7.1",
     "next-coverage": "0.6.1",
     "next-leak": "0.38.5",
     "prettier": "^3.9.6",
@@ -87,7 +87,7 @@
     "tsx": "^4.23.1",
     "typescript": "^6",
     "typescript-eslint": "^8.77.0",
-    "vite": "8.4.4",
+    "vite": "8.4.6",
     "vitest": "5.1.2"
   }
 }
