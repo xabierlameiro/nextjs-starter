@@ -16,9 +16,18 @@ updates:
     labels:
       - "dependencies"
     commit-message:
-      prefix: "chore(deps)"
+      prefix: "chore"
       include: "scope"
     groups:
+      # Tools by the maintainer of this template, in a pull request of their own.
+      maintainer-tools:
+        patterns:
+          - "dotenv-codegen"
+          - "next-coverage"
+          - "next-leak"
+        update-types:
+          - "minor"
+          - "patch"
       # Batch all patch/minor Next.js ecosystem updates.
       # eslint-config-next versions alongside next itself —
       # keeping them in this group (defined before lint-format, so it wins the
@@ -89,7 +98,7 @@ updates:
       - "dependencies"
       - "github-actions"
     commit-message:
-      prefix: "chore(ci)"
+      prefix: "chore"
       include: "scope"
     groups:
       # Batch all minor/patch GitHub Actions updates into one PR
