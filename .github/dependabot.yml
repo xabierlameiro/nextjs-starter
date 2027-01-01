@@ -13,8 +13,6 @@ updates:
       timezone: "UTC"
     open-pull-requests-limit: 10
     rebase-strategy: "auto"
-    labels:
-      - "dependencies"
     commit-message:
       prefix: "chore"
       include: "scope"
@@ -94,9 +92,6 @@ updates:
       timezone: "UTC"
     open-pull-requests-limit: 5
     rebase-strategy: "auto"
-    labels:
-      - "dependencies"
-      - "github-actions"
     commit-message:
       prefix: "chore"
       include: "scope"
