@@ -13,6 +13,7 @@ import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const EXAMPLE_PATHS = [
+  ".github/workflows/merge-tool-updates.yml",
   "app/examples",
   "scripts/clean-template.mts",
   "scripts/clean-template.test.mts",
